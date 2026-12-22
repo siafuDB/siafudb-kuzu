@@ -71,9 +71,9 @@ jobs:
   generate-binary-datasets:
     name: generate binary dataset
     needs: [sanity-checks, python-lint-check]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       GEN: Ninja
       CC: gcc
       CXX: g++
@@ -140,9 +140,9 @@ jobs:
   gcc-build-test:
     name: gcc build & test
     needs: [sanity-checks, python-lint-check, generate-binary-datasets]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CLANGD_DIAGNOSTIC_JOBS: 32
       CLANGD_DIAGNOSTIC_INSTANCES: 6
@@ -233,9 +233,9 @@ jobs:
   gcc-build-test-vector-size:
     name: gcc build & test in-mem only with various vector size
     needs: [gcc-build-test]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CLANGD_DIAGNOSTIC_JOBS: 32
       CLANGD_DIAGNOSTIC_INSTANCES: 6
@@ -293,10 +293,10 @@ jobs:
 
   code-coverage:
     name: code coverage
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     needs: [sanity-checks, python-lint-check, generate-binary-datasets]
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     steps:
@@ -379,11 +379,11 @@ jobs:
   webassembly-build-test:
     name: webassembly build & test
     needs: [sanity-checks, generate-binary-datasets]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
       WERROR: 0
       TEST_JOBS: 8
-      NUM_THREADS: 32
+      NUM_THREADS: 4
 
     steps:
       - uses: actions/checkout@v4
@@ -393,6 +393,14 @@ jobs:
         with:
           name: binary-demo
           path: dataset/binary-demo
+
+      # GitHub-hosted runners have no Emscripten SDK; the self-hosted image
+      # had one at /home/runner/emsdk, so install it there.
+      - name: Install Emscripten SDK
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git /home/runner/emsdk
+          /home/runner/emsdk/emsdk install latest
+          /home/runner/emsdk/emsdk activate latest
 
       - name: Install dependencies
         working-directory: tools/wasm
@@ -433,10 +441,10 @@ jobs:
 
   rust-build-test:
     name: rust build & test
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
       # CARGO_BUILD_JOBS is set using this in the Makefile
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       CC: gcc
       CXX: g++
       KUZU_LOCAL_EXTENSIONS: ${{ github.workspace }}/extension
@@ -459,9 +467,9 @@ jobs:
   clang-build-test-with-tsan:
     name: clang build & test with tsan
     needs: [clang-build-test, generate-binary-datasets]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       GEN: Ninja
       CC: clang
@@ -489,9 +497,9 @@ jobs:
   gcc-build-test-with-asan:
     name: gcc build & test with asan
     needs: [gcc-build-test, generate-binary-datasets]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       GEN: Ninja
       CC: gcc
@@ -528,9 +536,9 @@ jobs:
   clang-build-test:
     name: clang build & test
     needs: [sanity-checks, python-lint-check, generate-binary-datasets]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CC: clang
       CXX: clang++
@@ -609,9 +617,9 @@ jobs:
         page_size_log2: [16, 18]
     name: clang build & test with page_size_log2=${{ matrix.page_size_log2 }}
     needs: [clang-build-test]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CC: clang
       CXX: clang++
@@ -646,9 +654,9 @@ jobs:
         node_group_size_log2: [4, 12, 19]
     name: clang build & test with node_group_size_log2=${{ matrix.node_group_size_log2 }}
     needs: [clang-build-test]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CC: clang
       CXX: clang++
@@ -695,9 +703,9 @@ jobs:
         max_segment_size_log2: [8, 16, 19]
     name: clang build & test with max_segment_size_log2=${{ matrix.max_segment_size_log2 }}
     needs: [clang-build-test]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CC: clang
       CXX: clang++
@@ -728,11 +736,11 @@ jobs:
   msvc-build-test:
     name: msvc build & test
     needs: [sanity-checks, python-lint-check, generate-binary-datasets]
-    runs-on: self-hosted-windows
+    runs-on: windows-2025
     env:
       # Shorten build path as much as possible
       CARGO_TARGET_DIR: ${{ github.workspace }}/rs
-      NUM_THREADS: 18
+      NUM_THREADS: 4
       TEST_JOBS: 9
       UW_S3_ACCESS_KEY_ID: ${{ secrets.UW_S3_ACCESS_KEY_ID }}
       UW_S3_SECRET_ACCESS_KEY: ${{ secrets.UW_S3_SECRET_ACCESS_KEY }}
@@ -934,7 +942,7 @@ jobs:
 
   python-lint-check:
     name: python lint check
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -972,10 +980,10 @@ jobs:
   clang-tidy:
     name: clang tidy & clangd diagnostics check
     needs: [sanity-checks]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
       GEN: Ninja
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       CC: clang
       CXX: clang++
 
@@ -998,7 +1006,7 @@ jobs:
   macos-build-test:
     name: apple clang build & test
     needs: [sanity-checks, python-lint-check, generate-binary-datasets]
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-15
     env:
       TEST_JOBS: 16
       GEN: Ninja
@@ -1142,9 +1150,9 @@ jobs:
   linux-extension-test:
     name: linux extension test
     needs: [gcc-build-test, clang-build-test]
-    runs-on: kuzu-self-hosted-testing
+    runs-on: ubuntu-24.04
     env:
-      NUM_THREADS: 32
+      NUM_THREADS: 4
       TEST_JOBS: 16
       CLANGD_DIAGNOSTIC_JOBS: 32
       CLANGD_DIAGNOSTIC_INSTANCES: 6
@@ -1258,7 +1266,7 @@ jobs:
   macos-extension-test:
     name: macos extension test
     needs: [macos-build-test]
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-15
     env:
       TEST_JOBS: 16
       GEN: Ninja
@@ -1355,11 +1363,11 @@ jobs:
   windows-extension-test:
     name: windows extension test
     needs: [msvc-build-test]
-    runs-on: self-hosted-windows
+    runs-on: windows-2025
     env:
       # Shorten build path as much as possible
       CARGO_TARGET_DIR: ${{ github.workspace }}/rs
-      NUM_THREADS: 18
+      NUM_THREADS: 4
       TEST_JOBS: 9
       UW_S3_ACCESS_KEY_ID: ${{ secrets.UW_S3_ACCESS_KEY_ID }}
       UW_S3_SECRET_ACCESS_KEY: ${{ secrets.UW_S3_SECRET_ACCESS_KEY }}
