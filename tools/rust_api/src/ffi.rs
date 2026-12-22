@@ -27,6 +27,10 @@ impl<'a> StringView<'a> {
 
 #[allow(clippy::module_inception)]
 #[allow(clippy::needless_lifetimes)]
+// Clippy has since split needless_lifetimes, and cxx 1.0.138's generated
+// bindings take raw pointers from references; both are in generated code.
+#[allow(clippy::elidable_lifetime_names)]
+#[allow(clippy::borrow_as_ptr)]
 #[cxx::bridge]
 pub(crate) mod ffi {
     unsafe extern "C++" {
