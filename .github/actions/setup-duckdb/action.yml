@@ -12,7 +12,7 @@ runs:
   steps:
     - name: Cache DuckDB install
       id: cache
-      uses: actions/cache@v4
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ runner.temp }}/duckdb-install
         key: duckdb-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}-v2
