@@ -15,7 +15,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/duckdb-install
-        key: duckdb-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}-v1
+        key: duckdb-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}-v2
 
     - name: Build and install DuckDB
       if: steps.cache.outputs.cache-hit != 'true'
@@ -35,9 +35,7 @@ runs:
           -DCMAKE_INSTALL_PREFIX="$PREFIX" \
           -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
           -DBUILD_UNITTESTS=OFF \
-          -DBUILD_SHELL=OFF \
-          -DENABLE_EXTENSION_AUTOLOADING=ON \
-          -DENABLE_EXTENSION_AUTOINSTALL=ON
+          -DBUILD_SHELL=OFF
         cmake --build "$BUILD" --config Release --parallel 4
         cmake --install "$BUILD" --config Release
 
