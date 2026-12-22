@@ -30,9 +30,14 @@ runs:
         git clone --depth 1 --branch "$DUCKDB_VERSION" https://github.com/duckdb/duckdb.git "$SRC"
         gen=()
         if [[ "$RUNNER_OS" != "Windows" ]] && command -v ninja >/dev/null; then gen=(-G Ninja); fi
-        # DuckDB's bundled fmt uses stdext::checked_array_iterator when
-        # _SECURE_SCL is set; current MSVC no longer ships that type.
-        if [[ "$RUNNER_OS" == "Windows" ]]; then export CXXFLAGS="-D_SECURE_SCL=0 ${CXXFLAGS:-}"; fi
+        # DuckDB's bundled fmt uses stdext::checked_array_iterator whenever
+        # _SECURE_SCL is defined, and current MSVC still defines that macro
+        # but no longer ships the type. Take fmt's plain-pointer branch.
+        if [[ "$RUNNER_OS" == "Windows" ]]; then
+          sed -i 's/^#ifdef _SECURE_SCL/#if 0 \/\/ was: _SECURE_SCL check/' \
+            "$SRC/third_party/fmt/include/fmt/format.h"
+          grep -n 'was: _SECURE_SCL check' "$SRC/third_party/fmt/include/fmt/format.h"
+        fi
         cmake -S "$SRC" -B "$BUILD" "${gen[@]}" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX="$PREFIX" \
