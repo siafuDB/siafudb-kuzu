@@ -95,6 +95,10 @@ jobs:
           name: binary-demo
           path: dataset/binary-demo
 
+      # GitHub-hosted runners have no s3cmd; the self-hosted image did.
+      - name: Install s3cmd
+        run: sudo apt-get update && sudo apt-get install -y s3cmd
+
       - name: Generate and upload tinysnb
         run: |
           version_current="$(python3 benchmark/version.py)"
@@ -162,6 +166,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
 
       - name: Download binary-demo
         uses: actions/download-artifact@v4
@@ -301,6 +308,9 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
 
       - name: Download binary-demo
         uses: actions/download-artifact@v4
@@ -451,6 +461,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
+
       - name: Rust API test
         run: |
           make extension-release
@@ -554,6 +567,9 @@ jobs:
       HTTP_CACHE_FILE: true
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
 
       - name: Download binary-demo
         uses: actions/download-artifact@v4
@@ -756,6 +772,9 @@ jobs:
       WERROR: 0
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
 
       - name: Download binary-demo
         uses: actions/download-artifact@v4
@@ -990,6 +1009,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
+
       # For `napi.h` header.
       - name: Ensure Node.js dependencies
         run: make nodejs-deps
@@ -1023,6 +1045,9 @@ jobs:
       HTTP_CACHE_FILE: true
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
 
       - name: Determine NUM_THREADS
         run: |
@@ -1179,6 +1204,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
       - name: Update PostgreSQL host
         working-directory: extension/postgres/test/test_files
         env:
@@ -1290,6 +1318,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
+
       - name: Determine NUM_THREADS
         run: |
           export NUM_THREADS=$(($(sysctl -n hw.logicalcpu) * 2 / 3))
@@ -1389,6 +1420,9 @@ jobs:
       WERROR: 0
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted runners have no DuckDB; extension/duckdb needs its CMake config.
+      - uses: ./.github/actions/setup-duckdb
       - name: Install dependencies
         run: pip install rangehttpserver requests
 
