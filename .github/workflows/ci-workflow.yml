@@ -95,52 +95,6 @@ jobs:
           name: binary-demo
           path: dataset/binary-demo
 
-      # GitHub-hosted runners have no s3cmd; the self-hosted image did.
-      - name: Install s3cmd
-        run: sudo apt-get update && sudo apt-get install -y s3cmd
-
-      - name: Generate and upload tinysnb
-        run: |
-          version_current="$(python3 benchmark/version.py)"
-          echo "0" > version_s3.txt
-          echo "0" > version_gcs.txt
-          s3cmd get --force s3://kuzu-test/tinysnb/version.txt version_s3.txt || true
-          s3cmd "${s3args[@]}" get --force \
-            s3://kuzudb-test/tinysnb/version.txt version_gcs.txt || true
-          if [[ "$version_current" == "$(cat version_s3.txt)" ]] && [[ "$version_current" == "$(cat version_gcs.txt)" ]]; then
-            echo "TinySNB dataset is up to date, skipping upload"
-            rm -rf tinysnb version_s3.txt version_gcs.txt
-            exit 0
-          fi
-          echo "TinySNB dataset is outdated, uploading..."
-          bash scripts/generate_binary_tinysnb.sh
-          s3cmd del -r s3://kuzu-test/tinysnb/
-          s3cmd sync ./tinysnb s3://kuzu-test/
-          # s3cmd del -r doesn't work on GCS so we individually delete each object in the directory
-          for gcs_file in $(s3cmd "${s3args[@]}" ls \
-            s3://kuzudb-test/tinysnb/ | awk '{ print $4 }');
-          do
-              s3cmd "${s3args[@]}" del "${gcs_file}"
-          done
-          s3cmd "${s3args[@]}" sync ./tinysnb s3://kuzudb-test/
-          rm -rf tinysnb version_s3.txt version_gcs.txt
-
-      - name: Generate and upload ldbc-sf01
-        run: |
-          version_current="$(python3 benchmark/version.py)"
-          echo "0" > version_s3.txt
-          s3cmd get --force s3://kuzu-test/ldbc01/version.txt version_s3.txt || true
-          if [[ "$version_current" == "$(cat version_s3.txt)" ]]; then
-            echo "LDBC-SF01 dataset is up to date, skipping upload"
-            rm -rf ldbc01 version_s3.txt
-            exit 0
-          fi
-          echo "LDBC-SF01 dataset is outdated, uploading..."
-          bash scripts/generate_binary_ldbc-sf01.sh
-          s3cmd del -r s3://kuzu-test/ldbc01/
-          s3cmd sync ./ldbc01 s3://kuzu-test/
-          rm -rf ldbc01 version_s3.txt
-
   gcc-build-test:
     name: gcc build & test
     needs: [sanity-checks, python-lint-check, generate-binary-datasets]
