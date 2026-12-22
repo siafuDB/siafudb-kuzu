@@ -2,6 +2,8 @@
 
 #include "math.h"
 
+#include <cmath>
+
 #include "common/constants.h"
 #include "common/null_buffer.h"
 #include "common/type_utils.h"
