@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+#include <type_traits>
 
 #include "common/api.h"
 #include "common/serializer/writer.h"
