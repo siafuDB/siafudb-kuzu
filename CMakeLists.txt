@@ -197,6 +197,10 @@ else()
 endif()
 
 if(${BUILD_WASM})
+    # Emscripten 4.x and later builds SHARED libraries as real side modules, so the
+    # api and c_api test programs would load libkuzu.so at run time from their own
+    # folder. Keep the older behaviour, where kuzu_shared is linked in statically.
+    set_property(GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS FALSE)
     if(NOT __SINGLE_THREADED__)
         add_compile_options(-pthread)
         add_link_options(-pthread)
