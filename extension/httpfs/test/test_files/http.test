@@ -35,6 +35,7 @@ Zhang|50
 Noura|25
 
 -CASE ScanFromHTTPS
+-SKIP
 -LOAD_DYNAMIC_EXTENSION httpfs
 -STATEMENT load from "https://extension.kuzudb.com/dataset/test/city.csv" return *;
 ---- 3

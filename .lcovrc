@@ -1,1 +1,5 @@
 lcov_excl_line = LCOV_EXCL_LINE|KU_UNREACHABLE
+# lcov 2 (GitHub-hosted Ubuntu 24.04) turns these old lcov 1 warnings into
+# errors; keep them as warnings so the report is still produced. Negative
+# counts come from multithreaded tests updating the same counters.
+ignore_errors = mismatch,unused,inconsistent,negative,gcov,source

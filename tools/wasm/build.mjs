@@ -11,7 +11,8 @@ const ES_BUILD_CONFIG = {
   entryPoints: ['./build/sync/index.js', './build/index.js', 'build/kuzu_wasm_worker.js'],
   bundle: true,
   format: 'esm',
-  external: ['fs', 'path', 'ws', 'crypto', "worker_threads", "os", "util"],
+  // Current Emscripten imports Node built-ins with the node: prefix.
+  external: ['fs', 'path', 'ws', 'crypto', "worker_threads", "os", "util", "node:*"],
   outdir: 'package',
   logLevel: 'info',
   define: {

@@ -1,0 +1,66 @@
+name: Set up DuckDB
+description: >
+  Builds DuckDB from its official source release and installs it with its CMake
+  package config, so that find_package(DuckDB) in extension/duckdb works on
+  GitHub-hosted runners. The self-hosted images had DuckDB preinstalled.
+inputs:
+  version:
+    description: DuckDB release tag to build
+    default: v1.3.2
+runs:
+  using: composite
+  steps:
+    - name: Cache DuckDB install
+      id: cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ runner.temp }}/duckdb-install
+        key: duckdb-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}-v2
+
+    - name: Build and install DuckDB
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        DUCKDB_VERSION: ${{ inputs.version }}
+        PREFIX: ${{ runner.temp }}/duckdb-install
+        SRC: ${{ runner.temp }}/duckdb-src
+        BUILD: ${{ runner.temp }}/duckdb-build
+      run: |
+        set -euo pipefail
+        git clone --depth 1 --branch "$DUCKDB_VERSION" https://github.com/duckdb/duckdb.git "$SRC"
+        gen=()
+        if [[ "$RUNNER_OS" != "Windows" ]] && command -v ninja >/dev/null; then gen=(-G Ninja); fi
+        # DuckDB's bundled fmt uses stdext::checked_array_iterator whenever
+        # _SECURE_SCL is defined, and current MSVC still defines that macro
+        # but no longer ships the type. Take fmt's plain-pointer branch.
+        if [[ "$RUNNER_OS" == "Windows" ]]; then
+          sed -i 's/^#ifdef _SECURE_SCL/#if 0 \/\/ was: _SECURE_SCL check/' \
+            "$SRC/third_party/fmt/include/fmt/format.h"
+          grep -n 'was: _SECURE_SCL check' "$SRC/third_party/fmt/include/fmt/format.h"
+        fi
+        cmake -S "$SRC" -B "$BUILD" "${gen[@]}" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+          -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+          -DBUILD_UNITTESTS=OFF \
+          -DBUILD_SHELL=OFF
+        cmake --build "$BUILD" --config Release --parallel 4
+        cmake --install "$BUILD" --config Release
+
+    - name: Expose DuckDB to CMake and the loader
+      shell: bash
+      env:
+        PREFIX: ${{ runner.temp }}/duckdb-install
+      run: |
+        set -euo pipefail
+        prefix="$PREFIX"
+        if [[ "$RUNNER_OS" == "Windows" ]]; then prefix="$(cygpath -m "$PREFIX")"; fi
+        echo "CMAKE_PREFIX_PATH=${prefix}${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" >> "$GITHUB_ENV"
+        echo "DuckDB_DIR=${prefix}/lib/cmake/DuckDB" >> "$GITHUB_ENV"
+        echo "DUCKDB_LIB_DIR=${PREFIX}/lib" >> "$GITHUB_ENV"
+        case "$RUNNER_OS" in
+          Linux) echo "LD_LIBRARY_PATH=${PREFIX}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV" ;;
+          macOS) echo "DYLD_LIBRARY_PATH=${PREFIX}/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" >> "$GITHUB_ENV" ;;
+          Windows) echo "${PREFIX}\\bin" >> "$GITHUB_PATH"; echo "${PREFIX}\\lib" >> "$GITHUB_PATH" ;;
+        esac
+        ls "$PREFIX/lib/cmake" || true

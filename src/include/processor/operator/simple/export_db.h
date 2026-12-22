@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include "common/copier_config/file_scan_info.h"
 #include "processor/operator/sink.h"
 
