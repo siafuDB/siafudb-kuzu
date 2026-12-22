@@ -32,7 +32,7 @@ runs:
         if [[ "$RUNNER_OS" != "Windows" ]] && command -v ninja >/dev/null; then gen=(-G Ninja); fi
         # DuckDB's bundled fmt uses stdext::checked_array_iterator when
         # _SECURE_SCL is set; current MSVC no longer ships that type.
-        if [[ "$RUNNER_OS" == "Windows" ]]; then export CXXFLAGS="/D_SECURE_SCL=0 ${CXXFLAGS:-}"; fi
+        if [[ "$RUNNER_OS" == "Windows" ]]; then export CXXFLAGS="-D_SECURE_SCL=0 ${CXXFLAGS:-}"; fi
         cmake -S "$SRC" -B "$BUILD" "${gen[@]}" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX="$PREFIX" \
