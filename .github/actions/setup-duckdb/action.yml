@@ -52,6 +52,7 @@ runs:
         if [[ "$RUNNER_OS" == "Windows" ]]; then prefix="$(cygpath -m "$PREFIX")"; fi
         echo "CMAKE_PREFIX_PATH=${prefix}${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" >> "$GITHUB_ENV"
         echo "DuckDB_DIR=${prefix}/lib/cmake/DuckDB" >> "$GITHUB_ENV"
+        echo "DUCKDB_LIB_DIR=${PREFIX}/lib" >> "$GITHUB_ENV"
         case "$RUNNER_OS" in
           Linux) echo "LD_LIBRARY_PATH=${PREFIX}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV" ;;
           macOS) echo "DYLD_LIBRARY_PATH=${PREFIX}/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" >> "$GITHUB_ENV" ;;

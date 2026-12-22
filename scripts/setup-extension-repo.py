@@ -55,13 +55,19 @@ if get_os() != "win":
         file_name += '.dylib'
     else:
         file_name += '.so'
-    official_repo = f"https://extension.kuzudb.com/{kuzu_version}/{arch_version}/common/{file_name}"
-    response = requests.get(official_repo)
-    if response.status_code == 200:
-        with open(os.path.join(path, 'common', file_name), "wb") as f:
-            f.write(response.content)
+    # Prefer a DuckDB built locally (CI sets DUCKDB_LIB_DIR); upstream's
+    # extension.kuzudb.com is no longer reachable.
+    local_lib_dir = os.environ.get('DUCKDB_LIB_DIR')
+    if local_lib_dir and os.path.isfile(os.path.join(local_lib_dir, file_name)):
+        shutil.copy(os.path.join(local_lib_dir, file_name), os.path.join(path, 'common', file_name))
     else:
-        print(official_repo)
-        raise Exception("Failed to download shared duckdb library from official repo.")
+        official_repo = f"https://extension.kuzudb.com/{kuzu_version}/{arch_version}/common/{file_name}"
+        response = requests.get(official_repo)
+        if response.status_code == 200:
+            with open(os.path.join(path, 'common', file_name), "wb") as f:
+                f.write(response.content)
+        else:
+            print(official_repo)
+            raise Exception("Failed to download shared duckdb library from official repo.")
 
 os.system("python3 -m RangeHTTPServer 80")
